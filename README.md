@@ -20,7 +20,10 @@ mvn spring-boot:run      # starts the API on http://localhost:8080
 mvn test                 # runs the existing tests
 ```
 
-The API description is at `http://localhost:8080/swagger-ui.html`.
+The interactive API description is at `http://localhost:8080/swagger-ui.html`. A copy of the
+OpenAPI spec is kept in [`openapi.yaml`](openapi.yaml). It is generated from the running app,
+so it always matches the code. After changing an endpoint, start the app and refresh it with
+`curl http://localhost:8080/v3/api-docs.yaml -o openapi.yaml`.
 
 ## The endpoints today
 
