@@ -16,6 +16,8 @@ tags:
   description: Claim tickets for an event and read the claim history.
 - name: Ticket types
   description: Manage the ticket types on sale for an event.
+- name: Sales
+  description: See how an event is selling.
 - name: Events
   description: "Create, read, update and delete events."
 paths:
@@ -416,6 +418,35 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /api/events/{eventId}/sales-summary:
+    get:
+      tags:
+      - Sales
+      summary: Summarise an event's sales
+      description: "Reports the tickets sold and the revenue taken for the event,\
+        \ in total and for each ticket type. Revenue adds up the price each buyer\
+        \ actually paid, so later price changes do not alter it."
+      operationId: summarise
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: The sales summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesSummaryResponse"
+        "404":
+          description: The event does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /api/events/{eventId}/claims/{claimId}:
     get:
       tags:
@@ -561,3 +592,37 @@ components:
         claimedAt:
           type: string
           format: date-time
+    SalesSummaryResponse:
+      type: object
+      properties:
+        eventId:
+          type: integer
+          format: int64
+        ticketsSold:
+          type: integer
+          format: int64
+        totalRevenue:
+          type: number
+        tiers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TierSalesResponse"
+    TierSalesResponse:
+      type: object
+      properties:
+        ticketTypeId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        capacity:
+          type: integer
+          format: int32
+        sold:
+          type: integer
+          format: int64
+        remaining:
+          type: integer
+          format: int32
+        revenue:
+          type: number

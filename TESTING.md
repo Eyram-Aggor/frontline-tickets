@@ -1,6 +1,6 @@
 # Test Coverage Note
 
-The suite has 33 tests, and all of them pass. They run with `mvn test` and need no database or other external service, because the repositories keep their data in memory.
+The suite has 40 tests, and all of them pass. They run with `mvn test` and need no database or other external service, because the repositories keep their data in memory.
 
 ## How the tests are organised
 
@@ -11,6 +11,8 @@ The suite has 33 tests, and all of them pass. They run with `mvn test` and need 
 `ClaimConcurrencyTest` sends the same claim from ten threads at the same moment. It calls `ClaimService` directly, because MockMvc is not designed to be driven from several threads, and the retry-safety rule lives in the service anyway. To check that this test can actually fail, the lock in `ClaimService` was removed temporarily. The test then failed on every run, with between 2 and 10 tickets issued instead of one.
 
 `OpenApiSpecTest` compares the committed `openapi.yaml` with the spec that the running application generates. Both documents are parsed and compared as data, so formatting and key order do not matter. The `servers` entry is ignored because the test server's URL differs from the exported one. If a controller changes and the file is not re-exported from `/v3/api-docs.yaml`, this test fails and says so.
+
+`SalesSummaryApiTest` covers the sales summary, which is the improvement beyond the brief. It creates claims through the real claim endpoint and then reads the summary, so the numbers it checks come from the same history a buyer's purchase writes. It checks an event with no sales, totals across two ticket types, a retried claim that is counted once, revenue that stays at the price paid after a price change, remaining seats that stop at zero when capacity is lowered below the tickets sold, a deleted ticket type whose sales are still reported, and a 404 for an unknown event.
 
 ## What is covered
 
@@ -24,7 +26,7 @@ Every error status in the contract has at least one test. A missing key, a blank
 
 The concurrency test only proves safety inside one running instance. The lock is held in memory, so two instances behind a load balancer could still issue a duplicate or oversell the last seat, and no test can show otherwise until claims are stored in a shared database.
 
-There is no test for lowering a ticket type's capacity below the number of claims already issued through the existing PUT endpoint. In that case new claims are refused, but the existing ones are kept. This behaviour is deliberate, but it is not pinned by a test.
+Lowering a ticket type's capacity below the number of claims already issued through the existing PUT endpoint is only tested from the sales summary's side, which shows zero remaining seats. No test checks that new claims are then refused while the existing ones are kept. This behaviour is deliberate, but it is not pinned by a test.
 
 Malformed JSON and non-numeric path ids are not tested. They return Spring Boot's default 400 body rather than `ApiError`, as the OpenAPI description explains, and that behaviour comes from the framework rather than from this code.
 
